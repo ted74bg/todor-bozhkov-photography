@@ -53,7 +53,9 @@ async function githubRequest(env, path, options = {}) {
 
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(`GitHub error ${response.status}: ${detail.slice(0, 500)}`);
+    throw new Error(
+      `GitHub error ${response.status}: ${detail.slice(0, 500)}`
+    );
   }
 
   return response.status === 204 ? null : response.json();
@@ -69,13 +71,18 @@ async function readGithubFile(env, path) {
 
   if (!response.ok) {
     const detail = await response.text();
-    throw new Error(`GitHub error ${response.status}: ${detail.slice(0, 500)}`);
+    throw new Error(
+      `GitHub error ${response.status}: ${detail.slice(0, 500)}`
+    );
   }
 
   const file = await response.json();
+
   return {
     sha: file.sha,
-    content: decodeBase64(file.content)
+    content: file.content
+      ? decodeBase64(file.content)
+      : null
   };
 }
 
@@ -98,7 +105,12 @@ async function writeGithubFile(env, path, bytes, message) {
 
 async function getManifest(env) {
   const file = await readGithubFile(env, MANIFEST);
+
   if (!file) return [];
+
+  if (file.content === null) {
+    throw new Error("Cannot read the photo manifest.");
+  }
 
   try {
     const items = JSON.parse(file.content);
@@ -109,8 +121,16 @@ async function getManifest(env) {
 }
 
 async function saveManifest(env, items) {
-  const bytes = new TextEncoder().encode(JSON.stringify(items, null, 2));
-  await writeGithubFile(env, MANIFEST, bytes, "Update photo gallery");
+  const bytes = new TextEncoder().encode(
+    JSON.stringify(items, null, 2)
+  );
+
+  await writeGithubFile(
+    env,
+    MANIFEST,
+    bytes,
+    "Update photo gallery"
+  );
 }
 
 function cleanName(value) {
@@ -153,10 +173,14 @@ async function createToken(secret) {
 async function validSession(request, secret) {
   const cookie = request.headers.get("Cookie") || "";
   const match = cookie.match(/(?:^|;\s*)tb_admin=([^;]+)/);
+
   if (!match) return false;
 
   const [expiry, signature] = match[1].split(".");
-  if (!expiry || !signature || Number(expiry) < Date.now()) return false;
+
+  if (!expiry || !signature || Number(expiry) < Date.now()) {
+    return false;
+  }
 
   return signature === await sign(expiry, secret);
 }
@@ -171,7 +195,9 @@ async function handleApi(request, env, url) {
 
   if (path === "/api/login" && method === "POST") {
     if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
-      return json({ error: "Admin secrets are not configured in Cloudflare." }, 503);
+      return json({
+        error: "Admin secrets are not configured in Cloudflare."
+      }, 503);
     }
 
     const body = await request.json().catch(() => ({}));
@@ -181,6 +207,7 @@ async function handleApi(request, env, url) {
     }
 
     const session = await createToken(env.SESSION_SECRET);
+
     return json(
       { ok: true },
       200,
@@ -197,20 +224,29 @@ async function handleApi(request, env, url) {
   }
 
   if (!env.GITHUB_TOKEN) {
-    return json({ error: "GitHub token is not configured in Cloudflare." }, 503);
+    return json({
+      error: "GitHub token is not configured in Cloudflare."
+    }, 503);
   }
 
   if (path === "/api/photos" && method === "GET") {
     const items = await getManifest(env);
+
     return json(
-      items.map(({ key, titleEn, titleBg }) => ({ key, titleEn, titleBg })),
+      items.map(({ key, titleEn, titleBg }) => ({
+        key,
+        titleEn,
+        titleBg
+      })),
       200,
       { "cache-control": "public, max-age=60" }
     );
   }
 
   if (!env.ADMIN_PASSWORD || !env.SESSION_SECRET) {
-    return json({ error: "Admin secrets are not configured in Cloudflare." }, 503);
+    return json({
+      error: "Admin secrets are not configured in Cloudflare."
+    }, 503);
   }
 
   if (!await validSession(request, env.SESSION_SECRET)) {
@@ -221,7 +257,11 @@ async function handleApi(request, env, url) {
     const form = await request.formData();
     const file = form.get("file");
 
-    if (!file || typeof file === "string" || !file.type.startsWith("image/")) {
+    if (
+      !file ||
+      typeof file === "string" ||
+      !file.type.startsWith("image/")
+    ) {
       return json({ error: "Please select an image." }, 400);
     }
 
@@ -244,6 +284,7 @@ async function handleApi(request, env, url) {
     );
 
     const items = await getManifest(env);
+
     items.push({
       key,
       titleEn: String(form.get("titleEn") || "").slice(0, 100),
@@ -251,6 +292,7 @@ async function handleApi(request, env, url) {
     });
 
     await saveManifest(env, items);
+
     return json({ ok: true, key }, 201);
   }
 
@@ -272,25 +314,36 @@ async function handleApi(request, env, url) {
     }
 
     const byKey = new Map(old.map(photo => [photo.key, photo]));
-    await saveManifest(env, keys.map(key => byKey.get(key)));
+
+    await saveManifest(
+      env,
+      keys.map(key => byKey.get(key))
+    );
+
     return json({ ok: true });
   }
 
   if (path.startsWith("/api/photos/") && method === "DELETE") {
-    const key = decodeURIComponent(path.slice("/api/photos/".length));
+    const key = decodeURIComponent(
+      path.slice("/api/photos/".length)
+    );
 
     if (!/^[a-zA-Z0-9._-]+$/.test(key)) {
       return json({ error: "Invalid photo name." }, 400);
     }
 
     const items = await getManifest(env);
+
     if (!items.some(photo => photo.key === key)) {
       return json({ error: "Photo not found." }, 404);
     }
 
     const file = await readGithubFile(env, `photos/${key}`);
+
     if (!file) {
-      return json({ error: "Photo file not found in GitHub." }, 404);
+      return json({
+        error: "Photo file not found in GitHub."
+      }, 404);
     }
 
     await githubRequest(env, `photos/${key}`, {
@@ -302,7 +355,11 @@ async function handleApi(request, env, url) {
       })
     });
 
-    await saveManifest(env, items.filter(photo => photo.key !== key));
+    await saveManifest(
+      env,
+      items.filter(photo => photo.key !== key)
+    );
+
     return json({ ok: true });
   }
 
@@ -319,7 +376,9 @@ export default {
       }
 
       if (url.pathname.startsWith("/media/")) {
-        const key = decodeURIComponent(url.pathname.slice("/media/".length));
+        const key = decodeURIComponent(
+          url.pathname.slice("/media/".length)
+        );
 
         if (!/^[a-zA-Z0-9._-]+$/.test(key)) {
           return new Response("Not found", { status: 404 });
@@ -332,8 +391,11 @@ export default {
       }
 
       return env.ASSETS.fetch(request);
+
     } catch (error) {
-      return json({ error: error.message || "Unexpected server error." }, 500);
+      return json({
+        error: error.message || "Unexpected server error."
+      }, 500);
     }
   }
 };
