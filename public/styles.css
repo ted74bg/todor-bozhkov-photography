@@ -337,20 +337,23 @@ footer {
     font-size: 8px;
   }
 }
-/* Photographer portrait */
+
+/* PHOTOGRAPHER PORTRAIT */
+
 .about-portrait {
   display: block;
   width: 100%;
-  max-width: 380px;
+  max-width: 220px;
   height: auto;
-  margin-top: 35px;
+  margin-top: 30px;
   object-fit: contain;
   border: 1px solid #252525;
+  border-radius: 2px;
 }
 
 @media (max-width: 700px) {
   .about-portrait {
-    max-width: 100%;
+    max-width: 200px;
     margin-top: 25px;
   }
 }
