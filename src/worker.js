@@ -1,3 +1,4 @@
+
 const COOKIE = "tb_admin";
 const OWNER = "ted74bg";
 const REPO = "todor-bozhkov-photos";
@@ -33,7 +34,8 @@ function githubHeaders(env) {
     "Authorization": `Bearer ${env.GITHUB_TOKEN}`,
     "Accept": "application/vnd.github+json",
     "X-GitHub-Api-Version": "2022-11-28",
-    "Content-Type": "application/json"
+    "Content-Type": "application/json",
+    "User-Agent": "Todor-Bozhkov-Photography/1.0"
   };
 }
 
@@ -391,7 +393,6 @@ export default {
       }
 
       return env.ASSETS.fetch(request);
-
     } catch (error) {
       return json({
         error: error.message || "Unexpected server error."
