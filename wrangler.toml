@@ -6,7 +6,3 @@ compatibility_date = "2026-12-27"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/media/*"]
-
-[[r2_buckets]]
-binding = "PHOTOS"
-bucket_name = "todor-bozhkov-photos"
