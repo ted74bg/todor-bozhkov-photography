@@ -29,6 +29,8 @@ a {
   text-decoration: none;
 }
 
+/* HEADER */
+
 .site-header {
   height: 88px;
   padding: 0 5.5vw;
@@ -79,6 +81,8 @@ a {
   font-size: 10px;
   cursor: pointer;
 }
+
+/* HERO */
 
 .hero {
   height: min(850px, 100vh);
@@ -141,6 +145,8 @@ a {
   letter-spacing: .18em;
 }
 
+/* SECTIONS */
+
 .section {
   padding: 125px 10vw;
 }
@@ -155,49 +161,49 @@ a {
   margin: 14px 0;
 }
 
-/* COLOR MOSAIC GALLERY */
+/* 35PHOTO INSPIRED MOSAIC GALLERY */
 
 .gallery {
-  columns: 3;
-  column-gap: 18px;
+  columns: 4;
+  column-gap: 8px;
 }
 
 .gallery figure {
   display: inline-block;
   width: 100%;
-  margin: 0 0 18px;
+  margin: 0 0 8px;
   position: relative;
-  background: #151515;
+  background: #090909;
   overflow: hidden;
   cursor: pointer;
   break-inside: avoid;
 }
 
 .gallery img {
+  display: block;
   width: 100%;
   height: auto;
   min-height: 0;
   max-height: none;
-  object-fit: cover;
-  display: block;
+  object-fit: contain;
   filter: none;
-  transition: transform .7s;
+  transition: opacity .3s ease;
 }
 
 .gallery figure:hover img {
-  transform: scale(1.025);
-  filter: none;
+  opacity: .85;
+  transform: none;
 }
 
 .gallery figcaption {
   position: absolute;
   bottom: 0;
   left: 0;
-  padding: 22px;
+  padding: 18px 12px 10px;
   color: white;
-  font-size: 11px;
-  letter-spacing: .12em;
-  background: linear-gradient(transparent, rgba(0,0,0,.65));
+  font-size: 10px;
+  letter-spacing: .08em;
+  background: linear-gradient(transparent, rgba(0,0,0,.7));
   width: 100%;
 }
 
@@ -206,6 +212,8 @@ a {
   font-size: 13px;
   line-height: 1.8;
 }
+
+/* ABOUT */
 
 .about {
   display: grid;
@@ -222,6 +230,21 @@ a {
   line-height: 2;
   font-size: 15px;
 }
+
+/* PHOTOGRAPHER PORTRAIT */
+
+.about-portrait {
+  display: block;
+  width: 100%;
+  max-width: 160px;
+  height: auto;
+  margin-top: 30px;
+  object-fit: contain;
+  border: 1px solid #252525;
+  border-radius: 2px;
+}
+
+/* CONTACT */
 
 .contact {
   padding-top: 110px;
@@ -244,6 +267,8 @@ a {
   margin-top: 24px;
 }
 
+/* FOOTER */
+
 footer {
   border-top: 1px solid var(--line);
   padding: 28px 5.5vw;
@@ -253,6 +278,8 @@ footer {
   font-size: 9px;
   letter-spacing: .16em;
 }
+
+/* LIGHTBOX */
 
 .lightbox {
   position: fixed;
@@ -275,7 +302,9 @@ footer {
   object-fit: contain;
 }
 
-.lightbox button {
+/* LIGHTBOX CLOSE BUTTON */
+
+.lightbox button:not(.lightbox-nav) {
   position: absolute;
   right: 30px;
   top: 20px;
@@ -286,9 +315,47 @@ footer {
   cursor: pointer;
 }
 
+/* LIGHTBOX NAVIGATION */
+
+.lightbox-nav {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 10001;
+  width: 52px;
+  height: 72px;
+  border: none;
+  background: rgba(0,0,0,.45);
+  color: white;
+  font-size: 58px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background .2s, color .2s;
+}
+
+.lightbox-nav:hover {
+  background: rgba(232,117,50,.9);
+  color: white;
+}
+
+.lightbox-prev {
+  left: 18px;
+}
+
+.lightbox-next {
+  right: 18px;
+}
+
 /* RESPONSIVE DESIGN */
 
-@media(max-width:700px) {
+@media (max-width: 1000px) {
+  .gallery {
+    columns: 3;
+  }
+}
+
+@media (max-width: 700px) {
+
   .site-header {
     height: 76px;
     padding: 0 6vw;
@@ -318,16 +385,21 @@ footer {
 
   .gallery {
     columns: 2;
-    column-gap: 12px;
+    column-gap: 6px;
   }
 
   .gallery figure {
-    margin-bottom: 12px;
+    margin-bottom: 6px;
   }
 
   .about {
     grid-template-columns: 1fr;
     gap: 20px;
+  }
+
+  .about-portrait {
+    max-width: 140px;
+    margin-top: 25px;
   }
 
   footer {
@@ -336,24 +408,18 @@ footer {
     flex-wrap: wrap;
     font-size: 8px;
   }
-}
 
-/* PHOTOGRAPHER PORTRAIT */
+  .lightbox-nav {
+    width: 40px;
+    height: 58px;
+    font-size: 46px;
+  }
 
-.about-portrait {
-  display: block;
-  width: 100%;
-  max-width: 160px;
-  height: auto;
-  margin-top: 30px;
-  object-fit: contain;
-  border: 1px solid #252525;
-  border-radius: 2px;
-}
+  .lightbox-prev {
+    left: 5px;
+  }
 
-@media (max-width: 700px) {
-  .about-portrait {
-    max-width: 140px;
-    margin-top: 25px;
+  .lightbox-next {
+    right: 5px;
   }
 }
