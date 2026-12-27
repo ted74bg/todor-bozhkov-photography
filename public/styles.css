@@ -343,7 +343,7 @@ footer {
 .about-portrait {
   display: block;
   width: 100%;
-  max-width: 220px;
+  max-width: 160px;
   height: auto;
   margin-top: 30px;
   object-fit: contain;
@@ -353,7 +353,7 @@ footer {
 
 @media (max-width: 700px) {
   .about-portrait {
-    max-width: 200px;
+    max-width: 140px;
     margin-top: 25px;
   }
 }
