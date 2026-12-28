@@ -1,4 +1,3 @@
-
 name = "todor-bozhkov-photography"
 main = "src/worker.js"
 compatibility_date = "2026-12-27"
@@ -7,3 +6,4 @@ compatibility_date = "2026-12-27"
 directory = "./public"
 binding = "ASSETS"
 run_worker_first = ["/api/*", "/media/*", "/sitemap.xml"]
+html_handling = "none"
