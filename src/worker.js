@@ -373,6 +373,30 @@ export default {
     try {
       const url = new URL(request.url);
 
+      // Serve sitemap.xml directly
+      if (
+        url.pathname === "/sitemap.xml" &&
+        (request.method === "GET" || request.method === "HEAD")
+      ) {
+        const sitemap = `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://todorbozhkov.com/</loc>
+  </url>
+</urlset>`;
+
+        return new Response(
+          request.method === "HEAD" ? null : sitemap,
+          {
+            status: 200,
+            headers: {
+              "Content-Type": "application/xml; charset=utf-8",
+              "Cache-Control": "public, max-age=3600"
+            }
+          }
+        );
+      }
+
       if (url.pathname.startsWith("/api/")) {
         return await handleApi(request, env, url);
       }
